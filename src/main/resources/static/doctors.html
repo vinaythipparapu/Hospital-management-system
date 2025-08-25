@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Doctors</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #c9d6ff, #e2e2e2);
+            margin: 0;
+            padding: 0;
+        }
+
+        h2 {
+            text-align: center;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+            font-size: 16px;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        td {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h2>🩺 Doctor List</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Specialization</th>
+                <th>Phone</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody id="doctorTable"></tbody>
+    </table>
+
+    <script>
+        fetch("http://localhost:8080/api/doctors")
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("doctorTable");
+                data.forEach(d => {
+                    tbody.innerHTML += `<tr>
+                        <td>${d.id}</td>
+                        <td>${d.name}</td>
+                        <td>${d.specialization}</td>
+                        <td>${d.phone}</td>
+                        <td>${d.email}</td>
+                    </tr>`;
+                });
+            })
+            .catch(err => {
+                console.error("Error fetching doctors:", err);
+            });
+    </script>
+</body>
+</html>

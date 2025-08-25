@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Appointment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #74ebd5, #acb6e5);
+            margin: 0;
+            padding: 0;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 30px;
+            color: #333;
+        }
+
+        form {
+            background: white;
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #4facfe;
+            outline: none;
+            box-shadow: 0 0 5px rgba(79, 172, 254, 0.5);
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        button {
+            background: #4facfe;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #00c6ff;
+        }
+
+        #msg {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Book an Appointment</h2>
+    <form id="appointmentForm">
+        <input type="number" id="patientId" placeholder="Patient ID" required>
+        <input type="number" id="doctorId" placeholder="Doctor ID" required>
+        <input type="date" id="appointmentDate" required>
+        <input type="text" id="timeSlot" placeholder="Time Slot (e.g. 11:00 AM)" required>
+        <textarea id="reason" placeholder="Reason (optional)"></textarea>
+        <button type="submit">Book</button>
+    </form>
+
+    <p id="msg"></p>
+
+    <script>
+        document.getElementById("appointmentForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const appointment = {
+                patientId: document.getElementById("patientId").value,
+                doctorId: document.getElementById("doctorId").value,
+                appointmentDate: document.getElementById("appointmentDate").value,
+                timeSlot: document.getElementById("timeSlot").value,
+                reason: document.getElementById("reason").value
+            };
+
+            fetch("http://localhost:8080/api/appointments", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(appointment)
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("msg").innerText = "✅ Appointment booked successfully!";
+                document.getElementById("msg").style.color = "green";
+                document.getElementById("appointmentForm").reset();
+            })
+            .catch(err => {
+                console.error("Error:", err);
+                document.getElementById("msg").innerText = "❌ Something went wrong.";
+                document.getElementById("msg").style.color = "red";
+            });
+        });
+    </script>
+</body>
+</html>

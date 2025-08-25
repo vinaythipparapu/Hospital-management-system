@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Bill</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #d4fc79, #96e6a1);
+            margin: 0;
+            padding: 0;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 30px;
+        }
+
+        form {
+            background: white;
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 14px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #28a745;
+            outline: none;
+            box-shadow: 0 0 6px rgba(40, 167, 69, 0.4);
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        #msg {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Generate Patient Bill</h2>
+    <form id="billForm">
+        <input type="number" id="patientId" placeholder="Patient ID" required>
+        <input type="number" id="doctorId" placeholder="Doctor ID" required>
+        <input type="text" id="patientName" placeholder="Patient Name" required>
+        <input type="text" id="doctorName" placeholder="Doctor Name" required>
+        <input type="number" id="consultationFee" placeholder="Consultation Fee" required>
+        <input type="number" id="testCharges" placeholder="Test Charges" required>
+        <input type="number" id="medicineCharges" placeholder="Medicine Charges" required>
+        <button type="submit">Generate</button>
+    </form>
+
+    <p id="msg"></p>
+
+    <script>
+        document.getElementById("billForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const bill = {
+                patientId: document.getElementById("patientId").value,
+                doctorId: document.getElementById("doctorId").value,
+                patientName: document.getElementById("patientName").value,
+                doctorName: document.getElementById("doctorName").value,
+                consultationFee: parseFloat(document.getElementById("consultationFee").value),
+                testCharges: parseFloat(document.getElementById("testCharges").value),
+                medicineCharges: parseFloat(document.getElementById("medicineCharges").value)
+            };
+
+            fetch("http://localhost:8080/api/bills", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(bill)
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("msg").innerText = "✅ Bill generated! Total: ₹" + data.totalAmount;
+                document.getElementById("msg").style.color = "green";
+                document.getElementById("billForm").reset();
+            })
+            .catch(err => {
+                document.getElementById("msg").innerText = "❌ Error generating bill.";
+                document.getElementById("msg").style.color = "red";
+                console.error("Error:", err);
+            });
+        });
+    </script>
+</body>
+</html>
